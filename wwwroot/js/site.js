@@ -72,22 +72,22 @@ document.addEventListener('keydown', function(event) {
 
 document.addEventListener('DOMContentLoaded', function() {
     // Prevenir submit por defecto y mostrar mensaje
-    const forms = document.querySelectorAll('.auth-form');
+   // const forms = document.querySelectorAll('.auth-form');
     
-    forms.forEach(form => {
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
+    ///forms.forEach(form => {
+       // form.addEventListener('submit', function(e) {
+         //   e.preventDefault();
             
             // Aquí puedes agregar la lógica de validación y envío al backend
-            const formData = new FormData(form);
+           // const formData = new FormData(form);
             
             // Por ahora solo mostramos un mensaje en consola
-            console.log('Formulario enviado:', Object.fromEntries(formData));
+            //console.log('Formulario enviado:', Object.fromEntries(formData));
             
             // Simulación de éxito
-            alert('Formulario recibido (funcionalidad pendiente de implementar con BD)');
-        });
-    });
+            //alert('Formulario recibido (funcionalidad pendiente de implementar con BD)');
+       // });
+    //});
 
     // Validación de confirmación de contraseña en registro
     const registerForm = document.querySelector('#registerModal .auth-form');

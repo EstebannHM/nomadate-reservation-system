@@ -14,7 +14,10 @@
             
             <!-- Barra de Búsqueda -->
             <div class="search-bar">
-                <form class="search-form">
+                <form class="search-form"
+                    asp-controller="Habitaciones"
+                    asp-action="Index"
+                    method="get">
                     <div class="search-group">
                         <label for="checkIn">
                             <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -90,6 +93,21 @@
     <div class="container">
         @if (Model != null && Model.Any())
         {
+            @if (ViewBag.CheckIn != null && ViewBag.CheckOut != null)
+            {
+                <div class="search-summary">
+                    <p>
+                        Mostrando habitaciones disponibles del
+                        <strong>@ViewBag.CheckIn</strong> al
+                        <strong>@ViewBag.CheckOut</strong>
+                        @if (ViewBag.Guests != null)
+                        {
+                            <span>para <strong>@ViewBag.Guests</strong> huésped(es)</span>
+                        }
+                    </p>
+                </div>
+            }
+            
             <div class="rooms-grid">
                 @foreach (var habitacion in Model)
                 {
