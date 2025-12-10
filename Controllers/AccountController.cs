@@ -47,12 +47,18 @@ namespace nomadate_web.Controllers
             }
 
             // Crear claims para el usuario logueado
+            // Determinar rol según el email (demo para el proyecto)
+            var rol = usuario.Email == "admin@nomadate.com"
+            ? "Administrador"
+            : "Cliente";
+
+            // Crear claims para el usuario logueado
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
                 new Claim(ClaimTypes.Name, usuario.Nombre),
                 new Claim(ClaimTypes.Email, usuario.Email),
-                new Claim(ClaimTypes.Role, "Cliente") // si luego agregas columna Rol, se usa aquí
+                new Claim(ClaimTypes.Role, rol)
             };
 
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

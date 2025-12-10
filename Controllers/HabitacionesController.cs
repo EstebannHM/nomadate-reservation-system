@@ -109,12 +109,14 @@ public class HabitacionesController : Controller
 
         int idUsuario = int.Parse(idUsuarioClaim);
 
-        // Ojo aquí: debe coincidir con el nombre de tu connection string en appsettings.json
+        // Nombre de tu connection string en appsettings.json
         var connectionString = _configuration.GetConnectionString("NomadateDB");
 
-        int resultado;
-        int idReserva;
+        int resultado = -1;
+        int idReserva = 0;
 
+    try
+    {
         using (var connection = new SqlConnection(connectionString))
         using (var command = new SqlCommand("dbo.CrearReservacion", connection))
         {
@@ -140,33 +142,61 @@ public class HabitacionesController : Controller
             await connection.OpenAsync();
             await command.ExecuteNonQueryAsync();
 
-            resultado = (int)returnParam.Value;
-            idReserva = (int)(idReservaParam.Value ?? 0);
+            // Si el SP usa RETURN codes
+            if (returnParam.Value != DBNull.Value)
+            {
+                resultado = (int)returnParam.Value;
+            }
+
+            if (idReservaParam.Value != DBNull.Value)
+            {
+                idReserva = (int)idReservaParam.Value;
+            }
         }
 
+        // Interpretar códigos de retorno SI el SP los usa
         if (resultado == 1)
         {
             TempData["ErrorReserva"] = "Las fechas no son válidas.";
         }
         else if (resultado == 2)
         {
-            TempData["ErrorReserva"] = "La habitación ya está ocupada en ese rango.";
+            TempData["ErrorReserva"] = "La habitación ya está ocupada en ese rango de fechas.";
         }
         else if (resultado == 3)
         {
             TempData["ErrorReserva"] = "La habitación indicada no existe.";
         }
-        else if (resultado != 0)
+        else if (resultado != 0 && resultado != -1)
         {
             TempData["ErrorReserva"] = "Ocurrió un error al crear la reservación.";
         }
         else
         {
+            // Si resultado es 0 o -1 pero no hubo excepción, asumimos éxito
             TempData["MensajeReserva"] = $"Reservación creada correctamente. Id: {idReserva}.";
         }
-
-        return RedirectToAction("Details", new { id = model.IdHabitacion });
     }
+    catch (SqlException ex)
+    {
+        // Aquí caen los RAISERROR del SP
+        // "Error en CrearReservacion: La habitación ya está reservada en el rango de fechas indicado."
+        if (ex.Message.Contains("ya está reservada", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["ErrorReserva"] = "La habitación ya está reservada en el rango de fechas indicado. Por favor elige otras fechas.";
+        }
+        else if (ex.Message.Contains("fechas", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["ErrorReserva"] = "Las fechas ingresadas no son válidas. Revisa el rango seleccionado.";
+        }
+        else
+        {
+            TempData["ErrorReserva"] = "Ocurrió un error al crear la reservación: " + ex.Message;
+        }
+    }
+
+    return RedirectToAction("Details", new { id = model.IdHabitacion });
+}
 
 
 }

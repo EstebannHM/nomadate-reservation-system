@@ -31,6 +31,12 @@
                     <li><a asp-area="" asp-controller="Habitaciones" asp-action="Index" class="nav-link">Habitaciones</a></li>
                     <li><a asp-area="" asp-controller="Home" asp-action="About" class="nav-link">Sobre Nosotros</a></li>
                     <li><a asp-area="" asp-controller="Home" asp-action="Contact" class="nav-link">Contacto</a></li>
+
+                    @* Solo admins ven este enlace *@
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <li><a asp-area="" asp-controller="Admin" asp-action="Index" class="nav-link">Admin</a></li>
+                    }
                 </ul>
             </nav>
 

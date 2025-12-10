@@ -67,7 +67,7 @@ CREATE PROCEDURE dbo.CrearReservacion
     @Id_Habitacion INT,
     @CheckIn       DATE,
     @CheckOut      DATE,
-    @IdReserva     INT OUTPUT   -- 👈 parámetro de salida
+    @IdReserva     INT OUTPUT   --parámetro de salida
 AS
 BEGIN
     SET NOCOUNT ON;

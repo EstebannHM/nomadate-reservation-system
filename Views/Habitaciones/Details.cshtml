@@ -1,0 +1,110 @@
+@model nomadate_web.Models.Habitacion
+
+@{
+    ViewData["Title"] = "Detalle de Habitación";
+}
+
+<link rel="stylesheet" href="~/css/habitaciones.css" asp-append-version="true" />
+
+<section class="room-detail">
+    <div class="container room-detail-container">
+        <!-- Mensajes de reserva (éxito / error) -->
+        @if (TempData["MensajeReserva"] is string okMsg)
+        {
+            <div class="alert alert-success room-alert">
+                @okMsg
+            </div>
+        }
+        @if (TempData["ErrorReserva"] is string errorMsg)
+        {
+            <div class="alert alert-danger room-alert">
+                @errorMsg
+            </div>
+        }
+
+        <div class="room-detail-main">
+            <!-- Columna izquierda: imagen y descripción -->
+            <div class="room-detail-info">
+                <div class="room-detail-image-wrapper">
+                    <img src="@(string.IsNullOrEmpty(Model.RutaImagen) ? Url.Content("~/images/rooms/room-101.jpg") : Model.RutaImagen)"
+                         alt="Habitación @Model.NumeroHabitacion"
+                         class="room-detail-image" />
+                </div>
+
+                <h1 class="room-detail-title">
+                    Habitación @Model.NumeroHabitacion
+                </h1>
+
+                <p class="room-detail-description">
+                    @Model.Descripcion
+                </p>
+
+                <div class="room-detail-tags">
+                    <span class="tag">Capacidad: @Model.Capacidad personas</span>
+                    <span class="tag">₡ @Model.Precio.ToString("N0") por noche</span>
+                    @if (Model.TieneAire == true)
+                    {
+                        <span class="tag">A/C incluido</span>
+                    }
+                    @if (Model.TieneTv == true)
+                    {
+                        <span class="tag">TV por cable</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Columna derecha: panel de reserva -->
+            <div class="room-detail-reservation">
+                <h2>Reservar esta habitación</h2>
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <form asp-controller="Habitaciones"
+                          asp-action="Reservar"
+                          method="post"
+                          class="reservation-form">
+
+                        <!-- Importante: estos nombres deben coincidir con ReservaViewModel -->
+                        <input type="hidden" name="IdHabitacion" value="@Model.IdHabitacion" />
+
+                        <div class="form-group">
+                            <label for="checkIn">Check-in</label>
+                            <input type="date"
+                                   id="checkIn"
+                                   name="CheckIn"
+                                   required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="checkOut">Check-out</label>
+                            <input type="date"
+                                   id="checkOut"
+                                   name="CheckOut"
+                                   required />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Confirmar reserva
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <p class="login-hint">
+                        Para reservar esta habitación debes iniciar sesión.
+                    </p>
+                    <button class="btn btn-login" onclick="openLoginModal()">
+                        Iniciar sesión
+                    </button>
+                    <button class="btn btn-register" onclick="openRegisterModal()">
+                        Crear cuenta
+                    </button>
+                }
+
+                <p class="room-detail-note">
+                    * El total de tu estancia se calcula en base al número de noches y el precio por noche.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
